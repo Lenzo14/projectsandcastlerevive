@@ -6,8 +6,9 @@
 PONGO_DIR ?= ../../PongoOS
 UNAME_S   := $(shell uname -s)
 
-# Auto-discover where pongo.h lives inside PONGO_DIR across PongoOS versions
+# Auto-discover where pongo.h and sys/cdefs.h live inside PONGO_DIR across PongoOS versions
 PONGO_H_DIR := $(shell find $(PONGO_DIR) -maxdepth 4 -name "pongo.h" -exec dirname {} \; 2>/dev/null | head -n 1)
+CDEFS_INC_DIR := $(shell find $(PONGO_DIR) -maxdepth 6 -path "*/sys/cdefs.h" 2>/dev/null | head -n 1 | xargs -r dirname | xargs -r dirname)
 
 ifeq ($(origin CC),default)
   ifeq ($(UNAME_S),Darwin)
@@ -28,6 +29,9 @@ endif
 INC_FLAGS := -I$(PONGO_DIR)/include -I$(PONGO_DIR)/src -I$(PONGO_DIR)/src/kernel \
              -I$(PONGO_DIR)/src/shell -I$(PONGO_DIR)/src/drivers -I$(PONGO_DIR)/apple-include \
              -I$(PONGO_DIR)/newlib/newlib/libc/include -I$(PONGO_DIR)/aarch64-none-darwin/include
+ifneq ($(CDEFS_INC_DIR),)
+  INC_FLAGS := -I$(CDEFS_INC_DIR) $(INC_FLAGS)
+endif
 ifneq ($(PONGO_H_DIR),)
   INC_FLAGS := -I$(PONGO_H_DIR) $(INC_FLAGS)
 endif
