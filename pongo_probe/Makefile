@@ -27,7 +27,7 @@ ifeq ($(origin LD),default)
 endif
 
 INC_FLAGS := -I$(PONGO_DIR)/include -I$(PONGO_DIR)/src -I$(PONGO_DIR)/src/kernel \
-             -I$(PONGO_DIR)/src/shell -I$(PONGO_DIR)/src/drivers -I$(PONGO_DIR)/apple-include \
+             -I$(PONGO_DIR)/src/shell -I$(PONGO_DIR)/src/drivers -I$(PONGO_DIR)/apple-include -Ishim \
              -I$(PONGO_DIR)/newlib/newlib/libc/include -I$(PONGO_DIR)/aarch64-none-darwin/include
 ifneq ($(CDEFS_INC_DIR),)
   INC_FLAGS := -I$(CDEFS_INC_DIR) $(INC_FLAGS)
