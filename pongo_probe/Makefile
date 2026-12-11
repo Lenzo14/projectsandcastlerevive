@@ -6,20 +6,34 @@
 PONGO_DIR ?= ../../PongoOS
 UNAME_S   := $(shell uname -s)
 
+# Auto-discover where pongo.h lives inside PONGO_DIR across PongoOS versions
+PONGO_H_DIR := $(shell find $(PONGO_DIR) -maxdepth 4 -name "pongo.h" -exec dirname {} \; 2>/dev/null | head -n 1)
+
 ifeq ($(origin CC),default)
-  CC := clang
+  ifeq ($(UNAME_S),Darwin)
+    CC := xcrun -sdk iphoneos clang
+  else
+    CC := clang
+  endif
 endif
+
 ifeq ($(origin LD),default)
   ifeq ($(UNAME_S),Darwin)
-    LD := ld
+    LD := xcrun -sdk iphoneos ld
   else
     LD := ld64
   endif
 endif
 
+INC_FLAGS := -I$(PONGO_DIR)/include -I$(PONGO_DIR)/src -I$(PONGO_DIR)/src/kernel \
+             -I$(PONGO_DIR)/src/shell -I$(PONGO_DIR)/src/drivers -I$(PONGO_DIR)/apple-include
+ifneq ($(PONGO_H_DIR),)
+  INC_FLAGS := -I$(PONGO_H_DIR) $(INC_FLAGS)
+endif
+
 CFLAGS  := -target arm64-apple-ios14.0 -O2 -Wall -Wextra \
            -ffreestanding -fno-stack-protector -fno-builtin \
-           -mgeneral-regs-only -I$(PONGO_DIR)/include -I$(PONGO_DIR)/src/drivers
+           -mgeneral-regs-only $(INC_FLAGS)
 
 LDFLAGS := -arch arm64 -kext -undefined dynamic_lookup -e _module_entry
 

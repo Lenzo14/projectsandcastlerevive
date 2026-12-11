@@ -46,7 +46,8 @@ jobs:
 
       - name: Clone checkra1n/PongoOS headers
         run: |
-          git clone --depth 1 https://github.com/checkra1n/PongoOS.git ../PongoOS
+          git clone --depth 1 --recursive --shallow-submodules https://github.com/checkra1n/PongoOS.git ../PongoOS
+          find ../PongoOS -maxdepth 4 -name "pongo.h"
 
       - name: Build a10_probe.module for PongoOS
         run: |
