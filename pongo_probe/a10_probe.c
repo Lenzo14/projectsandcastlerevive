@@ -44,10 +44,10 @@ static int try_emulate_instruction(trap_frame_t *tf, uint32_t insn) {
         uint32_t status = 0;
         __asm__ volatile(
             "1: ldaxr %0, [%2]\n"
-            "   add   %1, %0, %3\n"
-            "   stlxr %w1, %1, [%2]\n"
-            "   cbnz  %w1, 1b\n"
-            : "=&r"(old_val), "=&r"(status)
+            "   add   x9, %0, %3\n"
+            "   stlxr w11, x9, [%2]\n"
+            "   cbnz  w11, 1b\n"
+            : "=&r"(old_val)
             : "r"(addr), "r"(add_val)
             : "memory"
         );
