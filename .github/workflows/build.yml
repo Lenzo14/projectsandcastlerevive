@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install AArch64 cross-compiler, QEMU, and Python
         run: |
@@ -31,7 +31,7 @@ jobs:
           python3 android_scan/scan_android.py ./linux_live_emu/live_emu_poc
 
       - name: Upload Linux tools artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: linux-live-emu-aarch64
           path: |
@@ -42,7 +42,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Clone checkra1n/PongoOS headers
         run: |
@@ -56,7 +56,7 @@ jobs:
           otool -hv pongo_probe/a10_probe.module
 
       - name: Upload PongoOS module artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pongo-a10-probe-module
           path: pongo_probe/a10_probe.module
