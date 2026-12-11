@@ -59,3 +59,7 @@ read-write and read-only data in the same 16k page.
 If this doesn't help, check the source of the library for blatant uses of 4096, 0x1000
 or 12 for PAGE_SIZE, kPageSize, PAGE_SHIFT, PAGE_BITS, etc. (comparatively rare, but
 Chromium is a good example).
+
+## Notice:
+
+This is a personal revival project, I'm still learning how to code so don't expect this to be 100% human-made, it's mostly vibe-coded in the beginning. K thx
