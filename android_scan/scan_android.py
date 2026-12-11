@@ -27,6 +27,7 @@ ELF_MAGIC = b"\x7fELF"
 EM_ARM = 40
 EM_AARCH64 = 183
 PT_LOAD = 1
+PT_GNU_RELRO = 0x6474E552
 PF_X = 0x1
 PF_W = 0x2
 SHT_PROGBITS = 1
@@ -87,6 +88,8 @@ def parse_elf(data: bytes, name: str) -> dict:
         "page_16k_ok": True,
         "min_p_align": None,
         "page_overlap_warnings": 0,
+        "relro_present": False,
+        "relro_16k_ok": True,
         "needed_gpu": [],
         "insn_counts": Counter(),
         "total_insns": 0,
@@ -122,7 +125,7 @@ def parse_elf(data: bytes, name: str) -> dict:
     e_shoff = struct.unpack_from("<Q", data, 40)[0]
     e_phentsize, e_phnum, e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHHHH", data, 54)
 
-    # Check PT_LOAD alignments & 16 KB page permission overlap
+    # Check PT_LOAD alignments, 16 KB page permission overlap, and PT_GNU_RELRO boundaries
     load_segs = []
     min_align = None
     for i in range(e_phnum):
@@ -136,6 +139,12 @@ def parse_elf(data: bytes, name: str) -> dict:
             if min_align is None or p_align < min_align:
                 min_align = p_align
             load_segs.append((p_vaddr, p_vaddr + p_memsz, p_flags, p_align))
+        elif p_type == PT_GNU_RELRO:
+            res["relro_present"] = True
+            start_aligned = (p_vaddr % 0x4000) == 0
+            end_aligned = ((p_vaddr + p_memsz) % 0x4000) == 0
+            if not (start_aligned or end_aligned):
+                res["relro_16k_ok"] = False
 
     res["min_p_align"] = min_align
     if min_align is not None and min_align < 0x4000:
@@ -258,7 +267,13 @@ def main() -> int:
             status = "OK (16KB)" if r["page_16k_ok"] else "WARN (4KB p_align)"
             if not r["page_16k_ok"]:
                 page4k_count += 1
-            print(f"  ELF Align    : 0x{r['min_p_align']:x} [{status}], 16KB-page-overlaps={r['page_overlap_warnings']}")
+            relro_msg = "none"
+            if r["relro_present"]:
+                relro_msg = "OK (16KB boundary)" if r["relro_16k_ok"] else "WARN (not 16KB-aligned)"
+            print(
+                f"  ELF Align    : 0x{r['min_p_align']:x} [{status}], "
+                f"16KB-page-overlaps={r['page_overlap_warnings']}, RELRO={relro_msg}"
+            )
 
         if r["needed_gpu"]:
             print(f"  GPU Libs     : {', '.join(r['needed_gpu'])} (needs SwiftShader/llvmpipe without A10 GPU driver)")
