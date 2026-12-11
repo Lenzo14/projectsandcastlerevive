@@ -1,4 +1,6 @@
-CC      ?= aarch64-linux-gnu-gcc
+ifeq ($(origin CC),default)
+  CC := aarch64-linux-gnu-gcc
+endif
 CFLAGS  := -O2 -Wall -Wextra
 
 all: live_emu_poc liblse_emu.so

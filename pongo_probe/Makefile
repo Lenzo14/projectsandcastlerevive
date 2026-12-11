@@ -6,11 +6,15 @@
 PONGO_DIR ?= ../../PongoOS
 UNAME_S   := $(shell uname -s)
 
-CC ?= clang
-ifeq ($(UNAME_S),Darwin)
-  LD ?= ld
-else
-  LD ?= ld64
+ifeq ($(origin CC),default)
+  CC := clang
+endif
+ifeq ($(origin LD),default)
+  ifeq ($(UNAME_S),Darwin)
+    LD := ld
+  else
+    LD := ld64
+  endif
 endif
 
 CFLAGS  := -target arm64-apple-ios14.0 -O2 -Wall -Wextra \
