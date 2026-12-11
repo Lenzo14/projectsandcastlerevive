@@ -1,0 +1,61 @@
+name: Build Sandcastle A10 Probe & Live Emu
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-linux-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install AArch64 cross-compiler, QEMU, and Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user python3
+
+      - name: Build Linux SIGILL probe & LD_PRELOAD translator
+        run: |
+          make -C linux_live_emu
+
+      - name: Smoke-test live SIGILL LSE emulation under QEMU (ARMv8.0 Cortex-A53)
+        run: |
+          qemu-aarch64 -cpu cortex-a53 ./linux_live_emu/live_emu_poc
+
+      - name: Smoke-test Android ELF scanner
+        run: |
+          python3 android_scan/scan_android.py ./linux_live_emu/live_emu_poc
+
+      - name: Upload Linux tools artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-live-emu-aarch64
+          path: |
+            linux_live_emu/live_emu_poc
+            linux_live_emu/liblse_emu.so
+
+  build-pongo-module:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clone checkra1n/PongoOS headers
+        run: |
+          git clone --depth 1 https://github.com/checkra1n/PongoOS.git ../PongoOS
+
+      - name: Build a10_probe.module for PongoOS
+        run: |
+          make -C pongo_probe PONGO_DIR="$(pwd)/../PongoOS"
+          file pongo_probe/a10_probe.module
+          otool -hv pongo_probe/a10_probe.module
+
+      - name: Upload PongoOS module artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pongo-a10-probe-module
+          path: pongo_probe/a10_probe.module
