@@ -7,7 +7,7 @@ This starter toolkit lets you:
 
 ---
 
-## 0. Build Automatically on GitHub Actions (No Local Toolchain Needed)
+## 1. Build Automatically on GitHub Actions (No Local Toolchain Needed)
 
 This project includes [.github/workflows/build.yml](.github/workflows/build.yml), which automatically:
 1. Compiles `live_emu_poc` + `liblse_emu.so` on Ubuntu (`ubuntu-latest`), tests `live_emu_poc` on ARMv8.0 (`qemu-aarch64 -cpu cortex-a53`), and smoke-tests `scan_android.py`.
@@ -16,7 +16,7 @@ This project includes [.github/workflows/build.yml](.github/workflows/build.yml)
 
 ---
 
-## 1. Accessing from Zorin OS (External SSD)
+## 2. Accessing from Zorin OS (External SSD)
 
 You can mount your Windows internal SSD in Zorin OS (or copy `sandcastle-a10-probe` to your Zorin home directory):
 
@@ -34,7 +34,7 @@ sudo apt install -y clang lld gcc-aarch64-linux-gnu qemu-user python3 git build-
 
 ---
 
-## 2. Scan Normal Android Binaries / APKs First
+## 3. Scan Normal Android Binaries / APKs First
 
 Run the pure-Python scanner on any `.apk`, `.so`, or pulled Android `/system` directory:
 
@@ -50,7 +50,7 @@ What to watch for:
 
 ---
 
-## 3. Build & Load the `pongoOS` Bare-Metal A10 Module (EL1)
+## 4. Build & Load the `pongoOS` Bare-Metal A10 Module (EL1)
 
 Clone `checkra1n/PongoOS` (or point `PONGO_DIR` at your existing copy):
 
@@ -75,7 +75,7 @@ pongoOS> a10_emu
 
 ---
 
-## 4. Build & Test the Linux/Android `SIGILL` Live Translator (EL0)
+## 5. Build & Test the Linux/Android `SIGILL` Live Translator (EL0)
 
 ```bash
 cd ~/sandcastle-a10-probe/linux_live_emu
