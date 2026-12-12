@@ -16,25 +16,7 @@ This project includes [.github/workflows/build.yml](.github/workflows/build.yml)
 
 ---
 
-## 2. Accessing from Zorin OS (External SSD)
-
-You can mount your Windows internal SSD in Zorin OS (or copy `sandcastle-a10-probe` to your Zorin home directory):
-
-```bash
-cp -r "/media/$USER/<WindowsDrive>/Users/ASUS Zenbook/.gemini/antigravity/scratch/sandcastle-a10-probe" ~/
-cd ~/sandcastle-a10-probe
-```
-
-Install the build & test tools on Zorin OS:
-
-```bash
-sudo apt update
-sudo apt install -y clang lld gcc-aarch64-linux-gnu qemu-user python3 git build-essential
-```
-
----
-
-## 3. Scan Normal Android Binaries / APKs First
+## 2. Scan Normal Android Binaries / APKs First
 
 Run the pure-Python scanner on any `.apk`, `.so`, or pulled Android `/system` directory:
 
@@ -50,7 +32,7 @@ What to watch for:
 
 ---
 
-## 4. Build & Load the `pongoOS` Bare-Metal A10 Module (EL1)
+## 3. Build & Load the `pongoOS` Bare-Metal A10 Module (EL1)
 
 Clone `checkra1n/PongoOS` (or point `PONGO_DIR` at your existing copy):
 
@@ -60,7 +42,7 @@ cd ~/sandcastle-a10-probe/pongo_probe
 make PONGO_DIR=~/PongoOS
 ```
 
-Boot your iPhone 7 into `pongoOS` (via `checkra1n` / `pongoOS` loader), connect with `pongoterm`, and load the module:
+Boot your iPhone 7 / iPod touch 7 into `pongoOS` (via `checkra1n` / `pongoOS` loader), connect with `pongoterm`, and load the module:
 
 ```text
 pongoOS> modload a10_probe.module
@@ -75,7 +57,7 @@ pongoOS> a10_emu
 
 ---
 
-## 5. Build & Test the Linux/Android `SIGILL` Live Translator (EL0)
+## 4. Build & Test the Linux/Android `SIGILL` Live Translator (EL0)
 
 ```bash
 cd ~/sandcastle-a10-probe/linux_live_emu
